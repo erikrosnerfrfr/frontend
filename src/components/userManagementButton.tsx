@@ -15,7 +15,7 @@ const AdminButton: React.FC = () => {
   
   return (
     <Link 
-      to="/user-management" 
+      to="/userManagement" 
       id="OpenUserManagementPageButton"
       className="btn btn-outline-primary"
     >
