@@ -46,7 +46,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
   }
 
   //react fortgeschritten folie 18
-  updateUser_URL = "https://localhost:443/api/users";
+  updateUser_URL: string = "https://localhost:443/api/users";
     
 
   handleShow = () => {
@@ -81,14 +81,14 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
   handleCreateUser = async () => {
 
     this.setState({isLoading: true});
-    const token = this.props.token;
+    const token: string = this.props.token;
 
   //const { loginStart, loginSuccess, loginFailure } = this.props;
 
 
   try {
 
-  const response = await fetch(this.updateUser_URL, {
+  const response: Response = await fetch(this.updateUser_URL, {
     method: 'POST',
     headers: {'Authorization': token || '',
               'Content-Type': 'application/json'
@@ -116,11 +116,11 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
       this.handleClose();
     }
     else {
-      const errorText = await response.text();
-      console.error('Login fehlgeschlagen:', response.status, errorText);
+      const errorText: string = await response.text();
+      console.error('Erstellen fehlgeschlagen:', response.status, errorText);
       
       this.setState({ 
-        error: `Erstellen fehlgeschlafgen fehlgeschlagen: ${response.status} - ${errorText}`,
+        error: `Erstellen fehlgeschlagen: ${response.status} - ${errorText}`,
       });
 
       this.setState({isLoading: false});
@@ -128,19 +128,19 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
 
     
 }catch(error: any) {
-      console.error('Login fehlgeschlagen:', error);
+      console.error('Erstellen fehlgeschlagen:', error);
     };
 };
 
  render() {
-    const { showModal, userID, password, error, isLoading } = this.state;
+    const { error, isLoading } = this.state;
     return (
 
         <div id = "createUserContainer">
-          <Button id = "OpenLoginDialogButton" variant="primary" onClick={this.handleShow}>
+          <Button id = "UserManagementPageCreateUserButton" variant="primary" onClick={this.handleShow}>
             Neuen User erstellen
           </Button>
-        <Modal id = "CreateUserDialog" show={this.state.showModal} onHide={this.handleClose}>
+        <Modal id = "UserManagementPageCreateComponent" show={this.state.showModal} onHide={this.handleClose}>
           
           <Modal.Header closeButton>
             <Modal.Title>Create new User</Modal.Title>
@@ -188,7 +188,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
 
               <Form.Group className="mb-3">
                 <Form.Label>Passwort</Form.Label>
-                <Form.Control id ="LoginDialogPasswordText"
+                <Form.Control id ="CreateUserComponentEditPassword"
                   type="password"
                   placeholder="Passwort eingeben"
                   value={this.state.password}
@@ -199,7 +199,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
 
               <Form.Group className="mb-3">
                 <Form.Label>Adminrechte</Form.Label>
-                <Form.Check id ="LoginDialogAdminBox"
+                <Form.Check id ="CreateUserComponentEditIsAdministrator"
                   type="checkbox"
                   checked={this.state.isAdministrator}
                   onChange={this.handleIsAdminChange}
@@ -219,10 +219,10 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="secondary" onClick={this.handleClose}>
+            <Button id= "OpenUserManagementPageListComponentButton" variant="secondary" onClick={this.handleClose}>
               Abbrechen
             </Button>
-            <Button id ="PerformCreateUserButton" variant="primary" onClick={this.handleCreateUser}>
+            <Button id ="CreateUserComponentCreateUserButton" variant="primary" onClick={this.handleCreateUser}>
               User erstellen
             </Button>
           </Modal.Footer>

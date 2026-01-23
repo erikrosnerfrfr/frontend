@@ -4,9 +4,10 @@ import React, { Component } from "react";
 import Button from 'react-bootstrap/Button';
 import { logout } from '../slices/authSlice';
 import { connect } from 'react-redux';
-import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../store/configureStore';
 import AdminButton from './userManagementButton';
+import OpenDegreeCourseManagementButton from './degreeCourses/degreeCourseManagementButton';
+import OpenDegreeCourseApplicationManagementButton from './degreeCourseApplications/degreeCourseApplicationManagementButton';
 
 
 //const loggedIn = useSelector((state: RootState) => state.auth.userID);
@@ -38,22 +39,20 @@ class HomePage extends  Component<HomePageProps> {
           <img src={reactLogo} className="logo react" alt="React logo" />
         </a>
       </div>
-      <h1>Willkommen {this.props.userID}, du bist jetzt eingeloggt</h1>
-      <h3>yippie</h3>
-      <p> Und du kannst dich hoffentlich wieder ausloggen </p>
+      <h1>Willkommen, {this.props.userID}.</h1>
+      <h1>Du bist jetzt eingeloggt.</h1>
+
       <div className="card">
 
-        <Button id = "LogoutButton" onClick={this.handleLogout}>
-            abmelden
-        </Button>
-        <AdminButton/>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+        <nav>
+          <Button id = "LogoutButton" onClick={this.handleLogout}>
+              abmelden
+          </Button>
+          <AdminButton/>
+          <OpenDegreeCourseManagementButton/>
+          <OpenDegreeCourseApplicationManagementButton/>
+        </nav>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
       </div>
   )
 }

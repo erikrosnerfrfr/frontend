@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../main';
 import Modal from 'react-bootstrap/Modal';
-import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import CreateUserDialog from './createNewUserDialog';
+import UpdateUserDialog from './updateUserDialog';
+import LogoutButton from './cleanLogoutButton';
 
-
-// Typ für User
 interface User {
   userID: string;
   firstName: string;
@@ -20,7 +19,7 @@ interface User {
 const UserManagementPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const token = useSelector((state: RootState) => state.auth.token);
+  const token: string = useSelector((state: RootState) => state.auth.token);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
@@ -29,15 +28,12 @@ const UserManagementPage: React.FC = () => {
   useEffect(() => {
     fetchUsers();
   }, []);
-  
-  // Beispiel-Daten (später von API)
 
    const openDeleteModal = (user: User) => {
     setUserToDelete(user);
     setShowDeleteModal(true);
   };
-  
-  // Delete-Modal schließen
+
   const closeDeleteModal = () => {
     setShowDeleteModal(false);
     setUserToDelete(null);
@@ -47,7 +43,7 @@ const UserManagementPage: React.FC = () => {
   const fetchUsers = async () => {
     setLoading(true);
 
-    const response = await fetch('https://localhost:443/api/users', {
+    const response: Response = await fetch('https://localhost:443/api/users', {
         method: 'GET',
         headers: { 
           'Authorization': token || '',
@@ -60,22 +56,12 @@ const UserManagementPage: React.FC = () => {
       setLoading(false);
   }
   
-  // Button zum Erstellen eines Users
-  const handleCreateUser = () => {
-    alert('Hier wird später ein neuer User erstellt');
-  };
-  
-  // Button zum Bearbeiten
-  const handleEditUser = (userID: string) => {
-    alert(`Bearbeiten von User: ${userID}`);
-  };
-  
 
   const handleDeleteUser = async (userID: string) => {
     
         setLoading(true);
 
-        const response = await fetch('https://localhost:443/api/users/'+userID, {
+        const response: Response = await fetch('https://localhost:443/api/users/'+userID, {
             method: 'DELETE',
             headers: { 
             'Authorization': token || ''
@@ -98,31 +84,34 @@ const UserManagementPage: React.FC = () => {
   
   return (
     <div id="UserManagementPage">
-      {/* Header mit Button zurück */}
       <div>
         <h1>User Management</h1>
-        <Link 
+        <nav>
+          <LogoutButton/>
+          <Link 
           to="/home" 
           id="OpenStartPageButton"
           className="btn btn-secondary"
         >Zurück zur Startseite
         </Link>
+        </nav>
+        
+
       </div>
       
-      {/* Create User Button */}
       <CreateUserDialog createSuccess={fetchUsers}/>
       
-      {/* User Liste */}
-      <div className="card">
+      <div id= "UserManagementPageListComponent" className="card">
         <div className="card-body">
           <h5 className="card-title">User Liste</h5>
           
           <table className="table">
             <thead>
               <tr>
-                <th>User ID</th>
-                <th>Name</th>
-                <th>Administrator</th>
+                <th id="UserID">User ID</th>
+                <th id="FirstName">Name</th>
+                <th id="LastName">Nachname</th>
+                <th id="IsAdministrator">Administrator</th>
                 <th>Aktionen</th>
               </tr>
             </thead>
@@ -132,16 +121,17 @@ const UserManagementPage: React.FC = () => {
                   key={user.userID}
                   id={`UserItem${user.userID}`}
                 >
-                  <td>{user.userID}</td>
-                  <td>{user.firstName} {user.lastName}</td>
-                  <td>{user.isAdministrator ? 'Ja' : 'Nein'}</td>
+                  <td id = "UserID">{user.userID}</td>
+                  <td id = "FirstName">{user.firstName}</td>
+                  <td id = "LastName">{user.lastName}</td>
+                  <td id = "IsAdministrator">{user.isAdministrator ? 'Ja' : 'Nein'}</td>
                   <td>
-                    <button
-                      id={`UserItemEditButton${user.userID}`}
-                      className="btn btn-sm btn-outline-primary me-2"
-                      onClick={() => handleEditUser(user.userID)}
-                    >Bearbeiten
-                    </button>
+                    <UpdateUserDialog 
+                    userID = {user.userID}
+                    firstName = {user.firstName}
+                    lastName = {user.lastName}
+                    isAdministrator = {user.isAdministrator}
+                    updateSuccess={fetchUsers}/>
                     
                     <button
                       id={`UserItemDeleteButton${user.userID}`}
@@ -156,24 +146,12 @@ const UserManagementPage: React.FC = () => {
           </table>
         </div>
       </div>
-      
-      {/* Info */}
-      <div className="alert alert-info mt-4">
-        <strong>IDs für die Tests:</strong>
-        <ul className="mb-0">
-          <li>Seite: <code>UserManagementPage</code></li>
-          <li>Create Button: <code>UserManagementPageCreateUserButton</code></li>
-          <li>User Items: <code>UserItem[userID]</code> (z.B. UserItemmanfred)</li>
-          <li>Edit Buttons: <code>UserItemEditButton[userID]</code></li>
-          <li>Delete Buttons: <code>UserItemDeleteButton[userID]</code></li>
-        </ul>
-      </div>
 
-      <Modal id = "DeleteDiaglogUser" show={showDeleteModal} onHide={closeDeleteModal}>
+      <Modal id = {`DeleteDialogUser${userToDelete?.userID}`} show={showDeleteModal} onHide={closeDeleteModal}>
         {userToDelete && (
           <div>
           <Modal.Header closeButton>
-            <Modal.Title>User {userToDelete.firstName} ${userToDelete.lastName} wirklich löschen?</Modal.Title>
+            <Modal.Title>User {userToDelete.firstName} {userToDelete.lastName} wirklich löschen?</Modal.Title>
           </Modal.Header>
           
           <Modal.Body>
@@ -190,10 +168,10 @@ const UserManagementPage: React.FC = () => {
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="secondary" onClick={closeDeleteModal}>
+            <Button id= "DeleteDialogCancelButton" variant="secondary" onClick={closeDeleteModal}>
               Abbrechen
             </Button>
-            <Button id ="PerformLoginButton" variant="primary" onClick={()=>handleDeleteUser(userToDelete.userID)}>
+            <Button id ="DeleteDialogConfirmButton" variant="primary" onClick={()=>handleDeleteUser(userToDelete.userID)}>
             Löschen
             </Button>
           </Modal.Footer>

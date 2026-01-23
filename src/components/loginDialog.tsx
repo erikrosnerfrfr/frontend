@@ -2,33 +2,17 @@ import React, { Component } from "react";
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import Form from 'react-bootstrap/Form';
-//import {BrowserRouter} from 'react-router-dom';
 
 import { connect } from 'react-redux';
-import { RootState } from '../store/configureStore';
 import {
   loginStart,
   loginSuccess,
   loginFailure 
 } from '../slices/authSlice';
-// interface DispatchProps {
-//   loginStart: (credentials: { userID: string, password: string }) => void;
-//   loginSuccess: (payload: { user: string, token: string }) => void;
-//   loginFailure: () => void;
-  
-// }
-// const mapDispatchToProps = {
-//   loginStart,
-//   loginSuccess,
-//   loginFailure,
-//   // Wenn Sie die Modal-Steuerung auch in Redux übernehmen wollen:
-//   // showLoginDialog,
-//   // hideLoginDialog,
-// };
 
 interface DispatchProps {
   loginStart: (credentials: { userID: string, password: string }) => void;
-  loginSuccess: (payload: { userID: string, token: string }) => void;
+  loginSuccess: (payload: { userID: string, token: string, isAdministrator: boolean }) => void;
   loginFailure: () => void;
 }
 
@@ -55,7 +39,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
   }
 
   //react fortgeschritten folie 18
-  LOGIN_URL = "https://localhost:443/api/authenticate";
+  LOGIN_URL: string = "https://localhost:443/api/authenticate";
     
 
   handleShow = () => {
@@ -63,7 +47,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
   };
 
   handleClose = () => {
-    this.setState({ showModal: false });
+    this.setState({ showModal: false, isLoading: false });
   };
 
   handleUserIDChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +76,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
 
   try {
 
-  const response = await fetch(this.LOGIN_URL, {
+  const response: Response = await fetch(this.LOGIN_URL, {
     method: 'GET',
     headers: { 'Authorization': authHeader},
   });
@@ -101,24 +85,32 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
     console.log('Response OK?', response.ok);
 
     if(response.ok) {
-       const tokenHeader = response.headers.get('Authorization');
+       const tokenHeader: string = response.headers.get('Authorization');
        console.log(tokenHeader);
 
       const data = await response.json();
       console.log('data in json:', data);
 
-      // this.setState({ 
-      //   token: tokenHeader || data.token || authHeader,
-      //   error: null
-      // });
+      const allUserAttributeResponse: Response = await fetch("https://localhost:443/api/users/"+credentials.userID, {
+        method: 'GET',
+        headers:{'Authorization': tokenHeader,
+                  'Content-Type':'application/json'
+        }}
+      )
 
-      loginSuccess({ userID: credentials.userID, token: tokenHeader });
+      const allAttributeData = await allUserAttributeResponse.json();
+      console.log(allAttributeData);
+
+      const isAdministrator: boolean = allAttributeData.isAdministrator;
+      
+
+      loginSuccess({ userID: credentials.userID, token: tokenHeader, isAdministrator: isAdministrator });
       this.setState({isLoading: false});
       
       this.handleClose();
     }
     else {
-      const errorText = await response.text();
+      const errorText: string = await response.text();
       console.error('Login fehlgeschlagen:', response.status, errorText);
       
       this.setState({ 
@@ -136,10 +128,11 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
 };
 
   render() {
-    const { showModal, userID, password, error, isLoading } = this.state;
+    const { error, isLoading } = this.state;
     return (
-      <div id ="LoginDialogButtonAndDialog">
-        <Button id = "OpenLoginDialogButton" variant="primary" onClick={this.handleShow}>
+      <div id ="LoginDialogButtonAndDialog" className="d-grid gap-2">
+         
+        <Button size="lg" id = "OpenLoginDialogButton" variant="primary" onClick={this.handleShow}>
           Login
         </Button>
 
@@ -227,8 +220,6 @@ const mapDispatchToProps: DispatchProps = {
 };
 
 export default connect(
-  null, // Kein State (mapStateToProps)
-  mapDispatchToProps // Die Actions, die wir injizieren wollen
+  null,
+  mapDispatchToProps // Actions zum injezieren
 )(LoginDialog);
-
-//export default LoginDialog;

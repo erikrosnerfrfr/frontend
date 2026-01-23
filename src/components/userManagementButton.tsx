@@ -4,13 +4,12 @@ import { RootState } from '../store/configureStore';
 import { Link } from 'react-router-dom';
 
 const AdminButton: React.FC = () => {
-  const isAdmin = useSelector((state: RootState) => 
-    state.auth.userID == 'admin'  // Beispiel: admin ist immer Admin
-    // ODER: state.auth.isAdmin falls du das Feld hast
+  const isAdmin: boolean = useSelector((state: RootState) => 
+    state.auth.isAdministrator == true
   );
   
   if (!isAdmin) {
-    return null;  // Button nicht anzeigen für Nicht-Admins
+    return null;
   }
   
   return (
@@ -18,6 +17,7 @@ const AdminButton: React.FC = () => {
       to="/userManagement" 
       id="OpenUserManagementPageButton"
       className="btn btn-outline-primary"
+      
     >
       User Management
     </Link>
