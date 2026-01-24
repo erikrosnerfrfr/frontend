@@ -1,6 +1,5 @@
-import reactLogo from '../assets/react.svg'
-import viteLogo from '/vite.svg'
-import React, { Component } from "react";
+
+import { Component } from "react";
 import Button from 'react-bootstrap/Button';
 import { logout } from '../slices/authSlice';
 import { connect } from 'react-redux';
@@ -15,7 +14,7 @@ interface DispatchProps extends PropsFromRedux{}
 
 
 
-class HomePage extends Component <DispatchProps> {
+class LogoutButton extends Component <DispatchProps> {
 
     handleLogout = async () => {
             this.props.logout();
@@ -25,7 +24,7 @@ class HomePage extends Component <DispatchProps> {
 
   render() {
     return (
-      <Button id = "logoutButton" onClick={this.handleLogout}>
+      <Button className="btn btn-secondary" id = "logoutButton" onClick={this.handleLogout}>
             logout
         </Button>
   )
@@ -38,4 +37,4 @@ const mapDispatchToProps: DispatchProps = {
 export default connect(
   null,
   mapDispatchToProps 
-)(HomePage);
+)(LogoutButton);

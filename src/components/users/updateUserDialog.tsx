@@ -1,5 +1,5 @@
 import { Button, Form, Modal } from "react-bootstrap";
-import { RootState } from '../main';
+import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
 

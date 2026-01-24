@@ -5,10 +5,12 @@ import './App.css'
 import React from 'react';
 import LandingPage from './components/landingPage';
 import HomePage from './components/homePage';
-import UserManagement from './components/userManagementPage';
+import UserManagement from './components/users/userManagementPage';
 import DegreeCourseManagement from './components/degreeCourses/degreeCourseManagementPage';
 import DegreeCourseApplicationManagement from './components/degreeCourseApplications/degreeCourseApplicationManagementPage';
 import { useNavigate, Route, Routes } from 'react-router-dom';
+import AppNavbar from './components/simpleNav';
+import NavBar from './components/navBar';
 
 import NavDialog from './abnahme/abnahme';
 
@@ -20,7 +22,8 @@ function App() {
   if (loggedIn) {
     return (
       <div>
-        <NavDialog/>
+        <NavBar></NavBar>
+        <div className="main-content-wrapper"> {/*Idee main-content-wrapper von Google Gemini!*/}
         <Routes>
           <Route path="/" element={<HomePage />} />
           
@@ -42,6 +45,7 @@ function App() {
           />
           <Route path="*" element={<HomePage />} />
         </Routes>
+        </div>
       </div>
     );
   }

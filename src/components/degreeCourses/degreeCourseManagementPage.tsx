@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import Modal from 'react-bootstrap/Modal';
-import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import CreateDegreeCourseDialog from './createDegreeCourseDialog';
 import UpdateDegreeCourseDialog from './updateDegreeCourseDialog';
 
-import createDegreeCourseApplication from '../degreeCourseApplications/createDegreeCourseApplication';
 import CreateDegreeCourseApplication from '../degreeCourseApplications/createDegreeCourseApplication';
+import { Card } from 'react-bootstrap';
 
 
 // Typ für User
@@ -93,7 +91,7 @@ const DegreeCourseManagementPage: React.FC = () => {
   
   return (
     <div id="DegreeCourseManagementPage">
-      <div>
+      {/* <div>
         <h1>DegreeCourse Management</h1>
         <Link 
           to="/home" 
@@ -101,60 +99,73 @@ const DegreeCourseManagementPage: React.FC = () => {
           className="btn btn-secondary"
         >Zurück zur Startseite
         </Link>
-      </div>
-
-      {isAdmin && <CreateDegreeCourseDialog createSuccess={fetchCourses}/>}
-       
-      <div id= "DegreeCourseManagementPageListComponent" className="card">
-        <div className="card-body">
-          <h5 className="card-title">Studiengangs-Liste</h5>
+      </div> */}
+      <h1>Studiengang-Management</h1>
+        {isAdmin && <CreateDegreeCourseDialog createSuccess={fetchCourses}/>}
+      <hr></hr>
+      <div id= "DegreeCourseManagementPageListComponent">
+        <div >
+          <h5 className='text-start'>Studiengangs-Liste</h5>      
+          <div className="row">
+  {courses.map(course => (
+    <div 
+      className="col-12 col-md-6 col-lg-4 mb-3" 
+      key={course.id}
+      id={`DegreeCourseItem${course.id}`}
+    >
+      <Card className="h-100 text-center p-0">
+        <Card.Header>
+          <Card.Title>
+            <span>{course.shortName}: </span> <span>{course.name}</span>
+          </Card.Title>
+        </Card.Header>
+        <Card.Body className='text-start'>
           
-          <table className="table">
-            <thead>
-              <tr>
-                <th id="UniversityName">Universität</th>
-                <th id="DepartmentName">Fachbereich</th>
-                <th id="Name">Studiengang</th>
-                <th>Aktionen</th>
-              </tr>
-            </thead>
-            <tbody>
-              {courses.map(course => (
-                <tr 
-                  key={course.id}
-                  id={`DegreeCourseItem${course.id}`}
-                >
-                  <td id = "UniversityName">{course.universityName}</td>
-                  <td id = "DepartmentName">{course.departmentName}</td>
-                  <td id = "Name">{course.name}</td>
-                  <td>
-                    {isAdmin &&
-                        <UpdateDegreeCourseDialog 
-                        id = {course.id}
-                        name = {course.name}
-                        shortName={course.shortName}
-                        universityName={course.universityName}
-                        universityShortName={course.universityShortName}
-                        departmentName={course.departmentName}
-                        departmentShortName={course.departmentShortName}
-                        updateSuccess={fetchCourses}/>
-                    }
-                    
-                    {isAdmin && <button
+          
+          <Card.Text>
+            <strong>Universität:</strong> <span id="UniversityName">{course.universityName}</span>
+          </Card.Text>
+
+          <Card.Text>
+            <strong>Fachbereich:</strong> <span id="DepartmentName">{course.departmentName}</span>
+          </Card.Text>
+
+          <Card.Text>
+            <strong>Studiengang:</strong> <span id="Name">{course.name}</span>
+          </Card.Text>
+          
+        </Card.Body>
+        
+        <Card.Footer className="d-flex justify-content-left align-items-center gap-2 flex-wrap">
+          {isAdmin && <UpdateDegreeCourseDialog 
+            id={course.id}
+            name={course.name}
+            shortName={course.shortName}
+            universityName={course.universityName}
+            universityShortName={course.universityShortName}
+            departmentName={course.departmentName}
+            departmentShortName={course.departmentShortName}
+            updateSuccess = {fetchCourses}
+          />}
+          
+          {isAdmin && <button
                       id={`DegreeCourseItemDeleteButton${course.id}`}
                       className="btn btn-sm btn-outline-danger"
                       onClick={() => openDeleteModal(course)}
                     >Löschen
                     </button>}
 
-                    <CreateDegreeCourseApplication  propCourseID={course.id}
-                                                    createSuccess={fetchCourses}
-                                                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    <CreateDegreeCourseApplication  
+                      propCourseID={course.id}
+                      createSuccess={fetchCourses}
+                    />
+        </Card.Footer>
+      </Card>
+
+      
+    </div>
+  ))}
+</div>
         </div>
       </div>
 

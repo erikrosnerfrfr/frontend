@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { RootState } from '../main';
+import { RootState } from '../../main';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import CreateUserDialog from './createNewUserDialog';
 import UpdateUserDialog from './updateUserDialog';
-import LogoutButton from './cleanLogoutButton';
+import LogoutButton from '../cleanLogoutButton';
+import { Card, CardFooter } from 'react-bootstrap';
 
 interface User {
   userID: string;
@@ -86,65 +87,63 @@ const UserManagementPage: React.FC = () => {
     <div id="UserManagementPage">
       <div>
         <h1>User Management</h1>
-        <nav>
-          <LogoutButton/>
-          <Link 
-          to="/home" 
-          id="OpenStartPageButton"
-          className="btn btn-secondary"
-        >Zurück zur Startseite
-        </Link>
-        </nav>
-        
-
       </div>
       
       <CreateUserDialog createSuccess={fetchUsers}/>
-      
-      <div id= "UserManagementPageListComponent" className="card">
-        <div className="card-body">
-          <h5 className="card-title">User Liste</h5>
+      <hr></hr>
+      <div id= "UserManagementPageListComponent">
+         <div className="row">
+            <h5 className='text-start'>User Liste</h5>
+  {users.map(user => (
+    <div 
+      className="col-12 col-sm-10 col-md-6 col-lg-4 mb-4" 
+      key={user.userID}
+      id={`UserItem${user.userID}`}
+      style={{ minWidth: '300px', maxWidth: '450px' }}
+    >
+      <Card className="h-100 text-center p-0" style={{ minWidth: '280px' }}>
+
+        <Card.Header>
+          <Card.Title className='text-start'>
+            <span id="FirstName">{user.firstName}</span> <span id="LastName">{user.lastName}</span>
+          </Card.Title>
+        </Card.Header>
+        <Card.Body className='text-start'>
           
-          <table className="table">
-            <thead>
-              <tr>
-                <th id="UserID">User ID</th>
-                <th id="FirstName">Name</th>
-                <th id="LastName">Nachname</th>
-                <th id="IsAdministrator">Administrator</th>
-                <th>Aktionen</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(user => (
-                <tr 
-                  key={user.userID}
-                  id={`UserItem${user.userID}`}
-                >
-                  <td id = "UserID">{user.userID}</td>
-                  <td id = "FirstName">{user.firstName}</td>
-                  <td id = "LastName">{user.lastName}</td>
-                  <td id = "IsAdministrator">{user.isAdministrator ? 'Ja' : 'Nein'}</td>
-                  <td>
-                    <UpdateUserDialog 
-                    userID = {user.userID}
-                    firstName = {user.firstName}
-                    lastName = {user.lastName}
-                    isAdministrator = {user.isAdministrator}
-                    updateSuccess={fetchUsers}/>
-                    
-                    <button
-                      id={`UserItemDeleteButton${user.userID}`}
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => openDeleteModal(user)}
-                    >Löschen
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          
+          <Card.Text>
+            <strong>UserID:</strong> <span id="UserID">{user.userID}</span>
+          </Card.Text>
+          
+          <Card.Text>
+            <strong>Status:</strong> 
+            <span id="IsAdministrator" className={`ms-1 badge ${user.isAdministrator ? 'bg-primary' : 'bg-secondary'}`}>
+              {user.isAdministrator ? 'Administrator' : 'Nutzer'}
+            </span>
+          </Card.Text>
+        </Card.Body>
+        
+        <Card.Footer className="d-flex justify-content-left gap-2">
+          <UpdateUserDialog 
+            userID={user.userID}
+            firstName={user.firstName}
+            lastName={user.lastName}
+            isAdministrator={user.isAdministrator}
+            updateSuccess={fetchUsers}
+          />
+          
+          <button
+            id={`UserItemDeleteButton${user.userID}`}
+            className="btn btn-sm btn-outline-danger"
+            onClick={() => openDeleteModal(user)}
+          >
+            Löschen
+          </button>
+        </Card.Footer>
+      </Card>
+    </div>
+  ))}
+</div>
       </div>
 
       <Modal id = {`DeleteDialogUser${userToDelete?.userID}`} show={showDeleteModal} onHide={closeDeleteModal}>

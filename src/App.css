@@ -4,6 +4,16 @@
   padding: 2rem;
   text-align: center;
 }
+/*Die beiden Blöcke zum main-content-wrapper wurden von Google Gemini kreiert*/
+.main-content-wrapper {
+  padding-top: 80px; 
+}
+
+@media (max-width: 767px) {
+  .main-content-wrapper {
+    padding-top: 240px; 
+  }
+}
 
 .logo {
   height: 6em;

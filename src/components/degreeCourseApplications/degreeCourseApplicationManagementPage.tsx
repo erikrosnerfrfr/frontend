@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import Modal from 'react-bootstrap/Modal';
-import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
+import { Card } from 'react-bootstrap';
 
 
 interface DegreeCourseApplication {
@@ -13,6 +13,9 @@ interface DegreeCourseApplication {
     degreeCourseID: string;
     targetPeriodYear: string;
     targetPeriodShortName: string;
+    degreeCourseName: string;
+    universityShortName: string;
+    departmentShortName: string;
 }
 
 const DegreeCourseApplicationManagementPage: React.FC = () => {
@@ -55,11 +58,14 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
 
   const data = await response.json();
   setApplications(data);
-      setLoading(false);
+
+  console.log(data.degreeCourseID);
+  console.log(data);
+        setLoading(false);
   }
   
 
-  const handleDeleteCourse: (id: string) => Promise <void> = async (id: string) => {
+  const handleDeleteCourse = async (id: string) => {
     
         setLoading(true);
 
@@ -87,52 +93,69 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
   return (
     <div id="DegreeCourseApplicationManagementPage">
       <div>
-        <h1>DegreeCourse Management</h1>
-        <Link 
-          to="/home" 
-          id="OpenStartPageButton"
-          className="btn btn-secondary"
-        >Zurück zur Startseite
-        </Link>
+        <h1>Bewerbungs-Management</h1>
       </div>
+
+      <hr></hr>
        
-      <div id= "DegreeCourseApplicationManagementPageListComponent" className="card">
-        <div className="card-body">
-          <h5 className="card-title">Studiengangs-Liste</h5>
+      <div id= "DegreeCourseApplicationManagementPageListComponent">
+        <div>
+          <h5 className="text-start">Studienbewerbungs-Liste</h5>
           
-          <table className="table">
-            <thead>
-              <tr>
-                <th id="ApplicantUserID">User</th>
-                <th id="DegreeCourseID">Studiengang</th>
-                <th id="TargetPeriodYear">Bewerbungsjahr</th>
-                <th id="TargetPeriodShortName">Bewerbungssemester</th>
-                <th>Aktionen</th>
-              </tr>
-            </thead>
-            <tbody>
-              {applications.map(application => (
-                <tr 
-                  key={application.id}
-                  id={`DegreeCourseApplicationItem${application.id}`}
-                >
-                  <td id = "ApplicantUserID">{application.applicantUserID}</td>
-                  <td id = "DegreeCourseID">{application.degreeCourseID}</td>
-                  <td id = "TargetPeriodYear">{application.targetPeriodYear}</td>
-                  <th id = "TargetPeriodShortName">{application.targetPeriodShortName}</th>
-                  <td>
+          <div className="row">
+            {applications.map(application => (
+              <div 
+                className="col-12 col-md-6 col-lg-4 mb-3" 
+                key={application.id}
+                id={`DegreeCourseApplicationItem${application.id}`}
+              >
+                <Card className="h-100 text-center p-0">
+                  <Card.Header>
+                    <Card.Title>
+                      <span>{application.applicantUserID}: </span> <span>{application.degreeCourseName}</span>
+                    </Card.Title>
+                  </Card.Header>
+                  <Card.Body className='text-start'>
                     
-                    <button
-                      id={`DegreeCourseApplicationItemDeleteButton${application.id}`}
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => openDeleteModal(application)}
-                    >Löschen
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    
+                    <Card.Text>
+                      <strong>User:</strong> <span id="UserID">{application.applicantUserID}</span>
+                    </Card.Text>
+          
+                    <Card.Text>
+                      <strong>Studiengang:</strong> <span id="DegreeCourseName">{application.degreeCourseName}</span>
+                    </Card.Text>
+          
+                    <Card.Text>
+                      <strong>Bewerbungsjahr:</strong> <span id="TargetPeriodYear">{application.targetPeriodYear}</span>
+                    </Card.Text>
+
+                    <Card.Text>
+                      <strong>Universität:</strong> <span id="UniversityShortName">{application.universityShortName}</span>
+                    </Card.Text>
+
+                    <Card.Text>
+                      <strong>Fachbereich:</strong> <span id="DepartmentShortName">{application.departmentShortName}</span>
+                    </Card.Text>
+                    
+                  </Card.Body>
+                  
+                  <Card.Footer className="d-flex justify-content-left align-items-center gap-2 flex-wrap">
+                    
+                    {isAdmin && <button
+                                id={`DegreeCourseApplicationItemDeleteButton${application.id}`}
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => openDeleteModal(application)}
+                              >Löschen
+                              </button>}
+          
+                  </Card.Footer>
+                </Card>
+          
+                
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

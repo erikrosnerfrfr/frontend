@@ -25,10 +25,13 @@ const AppNavbar: React.FC = () => {
             </Link>
 
             {isAdmin && (
-              <Link to="/userManagement">
-                <Nav.Link>User Management</Nav.Link>
-              </Link>
-            )}
+                        <Link
+                          to="/userManagement"
+                          className="btn btn-outline-primary"
+                        >
+                          User Management
+                        </Link>
+                      )}
           </Nav>
 
           <Nav>

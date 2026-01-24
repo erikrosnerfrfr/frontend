@@ -34,7 +34,7 @@ class LandingPage extends Component {
       <h3>mit Vite + React</h3>
       <p></p>
       <p>bitte einloggen.</p>
-      <div className="card">
+      <div>
         
         <LoginDialog />
       </div>

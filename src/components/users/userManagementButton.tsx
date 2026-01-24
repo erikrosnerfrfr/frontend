@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { RootState } from '../store/configureStore';
+import { RootState } from '../../store/configureStore';
 import { Link } from 'react-router-dom';
 
 const AdminButton: React.FC = () => {

@@ -126,7 +126,7 @@ class CreateDegreeCourseApplicationDialog extends Component <CreateDegreeCourseA
     return (
 
         <div id = "createDegreeCourseApplicationContainer">
-          <Button id = {"CreateDegreeCourseApplicationForDegreeCourse"+this.props.propCourseID} variant="primary" onClick={this.handleShow}>
+          <Button id = {"CreateDegreeCourseApplicationForDegreeCourse"+this.props.propCourseID} onClick={this.handleShow}>
             Bewerbung anlegen
           </Button>
         <Modal id = "DegreeCourseApplicationManagementPageCreateComponent" show={this.state.showModal} onHide={this.handleClose}>
