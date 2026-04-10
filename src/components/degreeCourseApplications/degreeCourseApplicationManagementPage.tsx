@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import { Card } from 'react-bootstrap';
+import UpdateDegreeCourseApplication from './updateDegreeCourseApplication';
 
 
 interface DegreeCourseApplication {
@@ -19,14 +19,17 @@ interface DegreeCourseApplication {
 }
 
 const DegreeCourseApplicationManagementPage: React.FC = () => {
-  const [applications, setApplications]: [DegreeCourseApplication[], React.Dispatch<React.SetStateAction<DegreeCourseApplication[]>>] = useState<DegreeCourseApplication[]>([]);
-  const [loading, setLoading]: [boolean, React.Dispatch<React.SetStateAction<boolean>>] = useState(true);
+  const [applications, setApplications] = useState<DegreeCourseApplication[]>([]);
+  const [loading, setLoading] = useState(true);
   const token: string = useSelector((state: RootState) => state.auth.token);
   const isAdmin: boolean = useSelector((state: RootState) => state.auth.isAdministrator);
 
-  const [showDeleteModal, setShowDeleteModal]: [boolean, React.Dispatch<React.SetStateAction<boolean>>] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [applicationToDelete, setApplicationToDelete] = useState<DegreeCourseApplication | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  const applicationUrl: string = baseUrl + "degreeCourseApplications";
 
   useEffect(() => {
     fetchApplications();
@@ -46,7 +49,7 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
   const fetchApplications = async () => {
     setLoading(true);
 
-    let route : string = "https://localhost:443/api/degreeCourseApplications";
+    let route : string = applicationUrl;
     if(!isAdmin == true) {route += "/myApplications"}
 
     const response: Response = await fetch(route, {
@@ -58,8 +61,6 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
 
   const data = await response.json();
   setApplications(data);
-
-  console.log(data.degreeCourseID);
   console.log(data);
         setLoading(false);
   }
@@ -69,7 +70,7 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
     
         setLoading(true);
 
-        const response: Response = await fetch('https://localhost:443/api/degreeCourseApplications/'+id, {
+        const response: Response = await fetch(applicationUrl+'/'+id, {
             method: 'DELETE',
             headers: { 
             'Authorization': token || ''
@@ -86,7 +87,7 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">DegreeCourseApplication Management wird geladen...</p>
+                <p className="mt-2">Bewerbungsmanagement wird geladen...</p>
               </div>;
   }
   
@@ -101,7 +102,8 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
       <div id= "DegreeCourseApplicationManagementPageListComponent">
         <div>
           <h5 className="text-start">Studienbewerbungs-Liste</h5>
-          
+          {applications.length < 1 &&
+          <h6 className='text-start'> Sie haben noch keine Bewerbungen</h6>}
           <div className="row">
             {applications.map(application => (
               <div 
@@ -119,7 +121,7 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
                     
                     
                     <Card.Text>
-                      <strong>User:</strong> <span id="UserID">{application.applicantUserID}</span>
+                      <strong>User:</strong> <span id="ApplicantUserID">{application.applicantUserID}</span>
                     </Card.Text>
           
                     <Card.Text>
@@ -128,6 +130,10 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
           
                     <Card.Text>
                       <strong>Bewerbungsjahr:</strong> <span id="TargetPeriodYear">{application.targetPeriodYear}</span>
+                    </Card.Text>
+
+                    <Card.Text>
+                      <strong>Semester:</strong> <span id="TargetPeriodShortName">{application.targetPeriodShortName}</span>
                     </Card.Text>
 
                     <Card.Text>
@@ -148,6 +154,15 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
                                 onClick={() => openDeleteModal(application)}
                               >Löschen
                               </button>}
+
+                    <UpdateDegreeCourseApplication
+                      name= {application.degreeCourseName}
+                      id= {application.id}
+                      userID= {application.applicantUserID}
+                      degreeCourseID= {application.degreeCourseID}
+                      targetPeriodYear= {application.targetPeriodYear}
+                      targetPeriodShortName={application.targetPeriodShortName}
+                      updateSuccess = {fetchApplications}/>
           
                   </Card.Footer>
                 </Card>
@@ -163,7 +178,7 @@ const DegreeCourseApplicationManagementPage: React.FC = () => {
         {applicationToDelete && (
           <div>
           <Modal.Header closeButton>
-            <Modal.Title>Bewerbung von {applicationToDelete.applicantUserID} zum Studiengang {applicationToDelete.degreeCourseID} wirklich löschen?</Modal.Title>
+            <Modal.Title>Bewerbung von {applicationToDelete.applicantUserID} zum Studiengang {applicationToDelete.degreeCourseName} wirklich löschen?</Modal.Title>
           </Modal.Header>
           
           <Modal.Body>

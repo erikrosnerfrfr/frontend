@@ -8,7 +8,7 @@ import {
   loginStart,
   loginSuccess,
   loginFailure 
-} from '../slices/authSlice';
+} from '../../slices/authSlice';
 
 interface DispatchProps {
   loginStart: (credentials: { userID: string, password: string }) => void;
@@ -29,18 +29,18 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
     showModal: false,
     userID: '',
     password: '',
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
+
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  LOGIN_URL: string = this.baseUrl+"authenticate";
+  USER_URL: string = this.baseUrl+"users/";
 
   resetUserData = () => {
     this.setState({ userID: '',
                     password: '' })
   }
-
-  //react fortgeschritten folie 18
-  LOGIN_URL: string = "https://localhost:443/api/authenticate";
-    
 
   handleShow = () => {
     this.setState({ showModal: true });
@@ -59,6 +59,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
   };
 
   handleLogin = async () => {
+      console.log(this.LOGIN_URL)
 
     this.setState({isLoading: true});
 
@@ -76,7 +77,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
 
   try {
 
-  const response: Response = await fetch(this.LOGIN_URL, {
+  const response: Response = await fetch(this.baseUrl+"authenticate", {
     method: 'GET',
     headers: { 'Authorization': authHeader},
   });
@@ -91,7 +92,7 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
       const data = await response.json();
       console.log('data in json:', data);
 
-      const allUserAttributeResponse: Response = await fetch("https://localhost:443/api/users/"+credentials.userID, {
+      const allUserAttributeResponse: Response = await fetch(this.USER_URL+credentials.userID, {
         method: 'GET',
         headers:{'Authorization': tokenHeader,
                   'Content-Type':'application/json'
@@ -197,22 +198,6 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
   }
 }
 
-
-
-// type WelcomeProps = {
-//   name: string
-// }
-
-// function Welcome(props: WelcomeProps) {
-//   return <h1>Welcome, {props.name}</h1>
-// }
-
-// function header2() {
-//   return <div>
-//     <Welcome name ="toni"/>
-//   </div>
-// }
-
 const mapDispatchToProps: DispatchProps = {
   loginStart,
   loginSuccess,
@@ -221,5 +206,5 @@ const mapDispatchToProps: DispatchProps = {
 
 export default connect(
   null,
-  mapDispatchToProps // Actions zum injezieren
+  mapDispatchToProps
 )(LoginDialog);

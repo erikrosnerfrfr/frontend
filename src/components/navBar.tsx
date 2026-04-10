@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 
-import LogoutButton from "../components/cleanLogoutButton";
+import LogoutButton from "./login_logout/logoutButton";
 import { RootState } from "../main";
 
 const NavBar: React.FC = () => {

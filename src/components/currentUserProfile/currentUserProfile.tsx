@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
-import Modal from 'react-bootstrap/Modal';
-import Button from 'react-bootstrap/Button';
 import UpdateUserDialog from '../users/updateUserDialog';
-import { Card, CardFooter } from 'react-bootstrap';
 
 interface User {
   userID: string;
@@ -16,10 +12,12 @@ interface User {
 }
 
 const CurrentUserProfile: React.FC = () => {
-  const [users, setUsers] = useState<User>();
+  const [user, setUsers] = useState<User>();
   const [loading, setLoading] = useState(true);
   const token: string = useSelector((state: RootState) => state.auth.token);
   const userID: string = useSelector((state: RootState) => state.auth.userID);
+
+  const baseUrl: string = import.meta.env.VITE_API_BASE_URL;
 
   useEffect(() => {
     fetchUsers();
@@ -28,7 +26,7 @@ const CurrentUserProfile: React.FC = () => {
   const fetchUsers = async () => {
     setLoading(true);
 
-    const response: Response = await fetch('https://localhost:443/api/publicUsers/'+ userID, {
+    const response: Response = await fetch(baseUrl + 'publicUsers/'+ userID, {
         method: 'GET',
         headers: { 
           'Authorization': token || '',
@@ -41,57 +39,53 @@ const CurrentUserProfile: React.FC = () => {
   
   setUsers(data);
   setLoading(false);
-  console.log(users[0].userID)
   }
-  
-
   
   if (loading) {
     return <div className="text-center">
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">Profil wird geladen...</p>
-              </div>;
+              <p className="mt-2">Profil wird geladen...</p>
+            </div>;
   }
   
   return (
     <div id="CurrentUserProfile">
-      
-      <div id= "CurrentUserProfilePageListComponent">
-          
-          <div className="row">
-    <div 
-      className="col-12 col-md-6 col-lg-4 mb-3" 
-      key={users.userID}
-      id={`UserItem${users.userID}`}
-    >
-      
-              <h2> Dein Profil</h2> 
+      <hr></hr>
+      <div id= "CurrentUserProfilePageListComponent">          
+        <div className="row">
+          <div 
+            key={user.userID}
+            id={`UserItem${user.userID}`}
+          > 
+            <h2> Dein Profil</h2> 
        
-            <div><strong>UserID:</strong> <span id="UserID">{users.userID}</span></div>
+            <div><strong>UserID:</strong> <span id="UserID">{user.userID}</span></div>
           
           
-            <div><strong>Vorname:</strong> <span id="FirstName">{users.firstName}</span></div>
+            <div><strong>Vorname:</strong> <span id="FirstName">{user.firstName}</span></div>
          
-            <div><strong>Nachname:</strong> <span id="LastName">{users.lastName}</span></div>
+            <div><strong>Nachname:</strong> <span id="LastName">{user.lastName}</span></div>
          
             <div><strong>Status:</strong> 
-            <span id="IsAdministrator" className={`ms-1 badge ${users.isAdministrator ? 'bg-primary' : 'bg-secondary'}`}>
-              {users.isAdministrator ? 'Administrator' : 'Nutzer'}
+            <span id="IsAdministrator" className={`ms-1 badge ${user.isAdministrator ? 'bg-primary' : 'bg-secondary'}`}>
+              {user.isAdministrator ? 'Administrator' : 'Nutzer'}
             </span></div>
+            <p></p>
           
           <UpdateUserDialog 
-            userID={users.userID}
-            firstName={users.firstName}
-            lastName={users.lastName}
-            isAdministrator={users.isAdministrator}
+            userID={user.userID}
+            firstName={user.firstName}
+            lastName={user.lastName}
+            isAdministrator={user.isAdministrator}
             updateSuccess={fetchUsers}
           />
-    </div>
-</div>
+        </div>
       </div>
     </div>
+    <hr></hr>
+  </div>
     
   );
 };

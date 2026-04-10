@@ -3,9 +3,6 @@ import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
 
-
-
-
 interface UpdateDegreeCourseDialogState {
   showModal: boolean;
   id: string;
@@ -46,13 +43,13 @@ class UpdateDegreeCourseDialog extends Component <UpdateDegreeCourseDialogProps,
     universityShortName: this.props.universityShortName,
     departmentName: this.props.departmentName,
     departmentShortName: this.props.departmentShortName,
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
 
 
-  //react fortgeschritten folie 18
-  updateCourse_URL = "https://localhost:443/api/degreeCourses/"+this.props.id;
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  updateCourse_URL = this.baseUrl + "degreeCourses/" + this.props.id;
     
 
   handleShow = () => {
@@ -91,9 +88,6 @@ class UpdateDegreeCourseDialog extends Component <UpdateDegreeCourseDialogProps,
 
     this.setState({isLoading: true});
     const token = this.props.token;
-
-  //const { loginStart, loginSuccess, loginFailure } = this.props;
-
 
   try {
 
@@ -144,10 +138,10 @@ class UpdateDegreeCourseDialog extends Component <UpdateDegreeCourseDialogProps,
 };
 
  render() {
-    const { showModal, error, isLoading } = this.state;
+    const { error, isLoading } = this.state;
     return (
 
-        <div id = "createDegreeCourseContainer">
+        <div id = "updateDegreeCourseContainer">
           <Button id={`DegreeCourseItemEditButton${this.props.id}`} variant="primary" onClick={this.handleShow}>
             bearbeiten
           </Button>
@@ -171,7 +165,7 @@ class UpdateDegreeCourseDialog extends Component <UpdateDegreeCourseDialogProps,
                   placeholder="Name eingeben"
                   value={this.state.name}
                   onChange={this.handleNameChange}
-                  disabled={true}
+                  disabled={isLoading}
                 />
               </Form.Group>
 
@@ -234,7 +228,7 @@ class UpdateDegreeCourseDialog extends Component <UpdateDegreeCourseDialogProps,
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">Login wird durchgeführt...</p>
+                <p className="mt-2">Bearbeitung wird durchgeführt...</p>
               </div>
             )}
           </Modal.Body>

@@ -3,9 +3,6 @@ import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
 
-
-
-
 interface UpdateUserDialogState {
   showModal: boolean;
   userID: string;
@@ -40,7 +37,7 @@ class UpdateUserDialog extends Component <UpdateUserDialogProps, UpdateUserDialo
     lastName:this.props.lastName,
     password: '',
     isAdministrator: this.props.isAdministrator,
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
 
@@ -49,8 +46,8 @@ class UpdateUserDialog extends Component <UpdateUserDialogProps, UpdateUserDialo
                     password: '' })
   }
 
-  //react fortgeschritten folie 18
-  updateUser_URL: string = "https://localhost:443/api/users/"+this.props.userID;
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  updateUser_URL: string = this.baseUrl+"users/"+this.props.userID;
     
 
   handleShow = () => {
@@ -138,7 +135,7 @@ class UpdateUserDialog extends Component <UpdateUserDialogProps, UpdateUserDialo
     const { error, isLoading } = this.state;
     return (
 
-        <div id = "createUserContainer">
+        <div id = "updateUserContainer">
           <Button id={`UserItemEditButton${this.props.userID}`} variant="primary" onClick={this.handleShow}>
             bearbeiten
           </Button>
@@ -215,7 +212,7 @@ class UpdateUserDialog extends Component <UpdateUserDialogProps, UpdateUserDialo
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">Login wird durchgeführt...</p>
+                <p className="mt-2">Bearbeitung wird durchgeführt...</p>
               </div>
             )}
           </Modal.Body>

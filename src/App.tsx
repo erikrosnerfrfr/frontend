@@ -1,23 +1,28 @@
-import { useState } from 'react'
 import { useSelector } from 'react-redux';
 import { RootState } from './main';
 import './App.css'
-import React from 'react';
 import LandingPage from './components/landingPage';
-import HomePage from './components/homePage';
+import HomePage from './components/startPage';
 import UserManagement from './components/users/userManagementPage';
 import DegreeCourseManagement from './components/degreeCourses/degreeCourseManagementPage';
 import DegreeCourseApplicationManagement from './components/degreeCourseApplications/degreeCourseApplicationManagementPage';
 import { useNavigate, Route, Routes } from 'react-router-dom';
-import AppNavbar from './components/simpleNav';
+import { useEffect } from 'react';
 import NavBar from './components/navBar';
-
-import NavDialog from './abnahme/abnahme';
-
 function App() {
-  const loggedIn = useSelector((state: RootState) => state.auth.userID);
-  const isAdmin = useSelector((state: RootState) => state.auth.isAdministrator);
+  const loggedIn: string = useSelector((state: RootState) => state.auth.userID);
+  const isAdmin: boolean = useSelector((state: RootState) => state.auth.isAdministrator);
+  const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!loggedIn) {
+      navigate("/");
+    }
+
+    else if (loggedIn && window.location.pathname === "/") {
+      navigate("/home");
+    }
+  }, [loggedIn, navigate]);
 
   if (loggedIn) {
     return (
@@ -43,7 +48,7 @@ function App() {
             path="/degreeCourseApplicationManagement"
             element={ <DegreeCourseApplicationManagement/>}
           />
-          <Route path="*" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
         </Routes>
         </div>
       </div>

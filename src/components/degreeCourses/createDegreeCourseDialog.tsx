@@ -1,11 +1,7 @@
 import { Button, Form, Modal } from "react-bootstrap";
-import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
-
-
-
 
 interface CreateDegreeCourseDialogState {
   showModal: boolean;
@@ -38,12 +34,12 @@ class CreateDegreeCourseDialog extends Component <CreateDegreeCourseDialogProps,
     universityShortName: '',
     departmentName: '',
     departmentShortName:'',
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
 
-  //react fortgeschritten folie 18
-  course_URL: string = "https://localhost:443/api/degreeCourses";
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  course_URL: string = this.baseUrl + "degreeCourses";
     
 
   handleShow = () => {
@@ -83,9 +79,6 @@ class CreateDegreeCourseDialog extends Component <CreateDegreeCourseDialogProps,
 
     this.setState({isLoading: true});
     const token: string = this.props.token;
-
-  //const { loginStart, loginSuccess, loginFailure } = this.props;
-
 
   try {
 
@@ -145,7 +138,7 @@ class CreateDegreeCourseDialog extends Component <CreateDegreeCourseDialogProps,
         <Modal id = "DegreeCourseManagementPageCreateComponent" show={this.state.showModal} onHide={this.handleClose}>
           
           <Modal.Header closeButton>
-            <Modal.Title>Create new Course</Modal.Title>
+            <Modal.Title>Neuen Studiengang erstellen</Modal.Title>
           </Modal.Header>
           
           <Modal.Body>
@@ -227,7 +220,7 @@ class CreateDegreeCourseDialog extends Component <CreateDegreeCourseDialogProps,
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">Login wird durchgeführt...</p>
+                <p className="mt-2">Erstellung wird durchgeführt...</p>
               </div>
             )}
           </Modal.Body>

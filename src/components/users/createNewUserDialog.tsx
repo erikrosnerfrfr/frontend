@@ -1,11 +1,7 @@
 import { Button, Form, Modal } from "react-bootstrap";
-import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
-
-
-
 
 interface CreateUserDialogState {
   showModal: boolean;
@@ -36,7 +32,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
     lastName:'',
     password: '',
     isAdministrator: false,
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
 
@@ -45,8 +41,8 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
                     password: '' })
   }
 
-  //react fortgeschritten folie 18
-  updateUser_URL: string = "https://localhost:443/api/users";
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  createUser_URL: string = this.baseUrl+"users";
     
 
   handleShow = () => {
@@ -83,12 +79,9 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
     this.setState({isLoading: true});
     const token: string = this.props.token;
 
-  //const { loginStart, loginSuccess, loginFailure } = this.props;
-
-
   try {
 
-  const response: Response = await fetch(this.updateUser_URL, {
+  const response: Response = await fetch(this.createUser_URL, {
     method: 'POST',
     headers: {'Authorization': token || '',
               'Content-Type': 'application/json'
@@ -143,7 +136,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
         <Modal id = "UserManagementPageCreateComponent" show={this.state.showModal} onHide={this.handleClose}>
           
           <Modal.Header closeButton>
-            <Modal.Title>Create new User</Modal.Title>
+            <Modal.Title>Neuen User erstellen</Modal.Title>
           </Modal.Header>
           
           <Modal.Body>
@@ -213,7 +206,7 @@ class CreateUserDialog extends Component <CreateUserDialogProps, CreateUserDialo
                 <div className="spinner-border text-primary" role="status">
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="mt-2">Login wird durchgeführt...</p>
+                <p className="mt-2">Erstellung wird durchgeführt...</p>
               </div>
             )}
           </Modal.Body>

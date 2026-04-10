@@ -9,8 +9,6 @@ import UpdateDegreeCourseDialog from './updateDegreeCourseDialog';
 import CreateDegreeCourseApplication from '../degreeCourseApplications/createDegreeCourseApplication';
 import { Card } from 'react-bootstrap';
 
-
-// Typ für User
 interface DegreeCourse {
     name: string;
     shortName: string;
@@ -31,6 +29,10 @@ const DegreeCourseManagementPage: React.FC = () => {
   const [courseToDelete, setCourseToDelete] = useState<DegreeCourse | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  const courseUrl: string = baseUrl + "degreeCourses";
+
+
   useEffect(() => {
     fetchCourses();
   }, []);
@@ -40,7 +42,6 @@ const DegreeCourseManagementPage: React.FC = () => {
     setShowDeleteModal(true);
   };
   
-  // Delete-Modal schließen
   const closeDeleteModal: () => void = () => {
     setShowDeleteModal(false);
     setCourseToDelete(null);
@@ -50,7 +51,7 @@ const DegreeCourseManagementPage: React.FC = () => {
   const fetchCourses = async () => {
     setLoading(true);
 
-    const response = await fetch('https://localhost:443/api/degreeCourses', {
+    const response = await fetch(courseUrl, {
         method: 'GET',
         headers: { 
           'Authorization': token || '',
@@ -68,7 +69,7 @@ const DegreeCourseManagementPage: React.FC = () => {
     
         setLoading(true);
 
-        const response = await fetch('https://localhost:443/api/degreeCourses/'+id, {
+        const response = await fetch(courseUrl+'/'+id, {
             method: 'DELETE',
             headers: { 
             'Authorization': token || ''
@@ -91,81 +92,73 @@ const DegreeCourseManagementPage: React.FC = () => {
   
   return (
     <div id="DegreeCourseManagementPage">
-      {/* <div>
-        <h1>DegreeCourse Management</h1>
-        <Link 
-          to="/home" 
-          id="OpenStartPageButton"
-          className="btn btn-secondary"
-        >Zurück zur Startseite
-        </Link>
-      </div> */}
       <h1>Studiengang-Management</h1>
         {isAdmin && <CreateDegreeCourseDialog createSuccess={fetchCourses}/>}
       <hr></hr>
       <div id= "DegreeCourseManagementPageListComponent">
         <div >
-          <h5 className='text-start'>Studiengangs-Liste</h5>      
+          <h5 className='text-start'>Studiengangs-Liste</h5>
+          {courses.length < 1 &&
+          <h6 className='text-start'> Es gibt noch keine Kurse</h6>}    
           <div className="row">
-  {courses.map(course => (
-    <div 
-      className="col-12 col-md-6 col-lg-4 mb-3" 
-      key={course.id}
-      id={`DegreeCourseItem${course.id}`}
-    >
-      <Card className="h-100 text-center p-0">
-        <Card.Header>
-          <Card.Title>
-            <span>{course.shortName}: </span> <span>{course.name}</span>
-          </Card.Title>
-        </Card.Header>
-        <Card.Body className='text-start'>
-          
-          
-          <Card.Text>
-            <strong>Universität:</strong> <span id="UniversityName">{course.universityName}</span>
-          </Card.Text>
+            {courses.map(course => (
+              <div 
+                className="col-12 col-md-6 col-lg-4 mb-3" 
+                key={course.id}
+                id={`DegreeCourseItem${course.id}`}
+              >
+                <Card className="h-100 text-center p-0">
+                  <Card.Header>
+                    <Card.Title>
+                      <span>{course.shortName}: </span> <span>{course.name}</span>
+                    </Card.Title>
+                  </Card.Header>
+                  <Card.Body className='text-start'>
+                    
+                    
+                    <Card.Text>
+                      <strong>Universität:</strong> <span id="UniversityName">{course.universityName}</span>
+                    </Card.Text>
 
-          <Card.Text>
-            <strong>Fachbereich:</strong> <span id="DepartmentName">{course.departmentName}</span>
-          </Card.Text>
+                    <Card.Text>
+                      <strong>Fachbereich:</strong> <span id="DepartmentName">{course.departmentName}</span>
+                    </Card.Text>
 
-          <Card.Text>
-            <strong>Studiengang:</strong> <span id="Name">{course.name}</span>
-          </Card.Text>
-          
-        </Card.Body>
-        
-        <Card.Footer className="d-flex justify-content-left align-items-center gap-2 flex-wrap">
-          {isAdmin && <UpdateDegreeCourseDialog 
-            id={course.id}
-            name={course.name}
-            shortName={course.shortName}
-            universityName={course.universityName}
-            universityShortName={course.universityShortName}
-            departmentName={course.departmentName}
-            departmentShortName={course.departmentShortName}
-            updateSuccess = {fetchCourses}
-          />}
-          
-          {isAdmin && <button
-                      id={`DegreeCourseItemDeleteButton${course.id}`}
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => openDeleteModal(course)}
-                    >Löschen
-                    </button>}
+                    <Card.Text>
+                      <strong>Studiengang:</strong> <span id="Name">{course.name}</span>
+                    </Card.Text>
+                    
+                  </Card.Body>
+                  
+                  <Card.Footer className="d-flex justify-content-left align-items-center gap-2 flex-wrap">
+                    {isAdmin && <UpdateDegreeCourseDialog 
+                      id={course.id}
+                      name={course.name}
+                      shortName={course.shortName}
+                      universityName={course.universityName}
+                      universityShortName={course.universityShortName}
+                      departmentName={course.departmentName}
+                      departmentShortName={course.departmentShortName}
+                      updateSuccess = {fetchCourses}
+                    />}
+                    
+                    {isAdmin && <button
+                                id={`DegreeCourseItemDeleteButton${course.id}`}
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => openDeleteModal(course)}
+                              >Löschen
+                              </button>}
 
-                    <CreateDegreeCourseApplication  
-                      propCourseID={course.id}
-                      createSuccess={fetchCourses}
-                    />
-        </Card.Footer>
-      </Card>
-
-      
-    </div>
-  ))}
-</div>
+                              <CreateDegreeCourseApplication  
+                                propCourseID={course.id}
+                                propCourseName={course.name}
+                                createSuccess={fetchCourses}
+                              />
+                  </Card.Footer>
+                </Card>               
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -194,13 +187,12 @@ const DegreeCourseManagementPage: React.FC = () => {
               Abbrechen
             </Button>
             <Button id ="DeleteDialogConfirmButton" variant="primary" onClick={()=>handleDeleteCourse(courseToDelete.id)}>
-            Löschen
+              Löschen
             </Button>
           </Modal.Footer>
-            </div>
-        )}
-          
-        </Modal>
+        </div>
+        )}       
+      </Modal>
     </div>
     
   );

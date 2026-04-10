@@ -1,11 +1,7 @@
 import { Button, Form, Modal } from "react-bootstrap";
-import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import React, { Component } from "react";
 import { connect } from "react-redux";
-
-
-
 
 interface CreateDegreeCourseApplicationDialogState {
   showModal: boolean;
@@ -26,6 +22,7 @@ interface PropsFromRedux {
 interface OwnProps {
   createSuccess: () => Promise<void>
   propCourseID: string;
+  propCourseName: string;
 }
 
 type CreateDegreeCourseApplicationDialogProps = PropsFromRedux & OwnProps;
@@ -37,12 +34,12 @@ class CreateDegreeCourseApplicationDialog extends Component <CreateDegreeCourseA
     degreeCourseID: '',
     targetPeriodYear: '',
     targetPeriodShortName: '',
-    error: null as string | null, //TODO
+    error: null as string | null,
     isLoading: false
   };
 
-  //react fortgeschritten folie 18
-  application_URL: string = "https://localhost:443/api/degreeCourseApplications";
+  baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  application_URL: string = this.baseUrl + "degreeCourseApplications";
     
 
   handleShow = () => {
@@ -132,7 +129,7 @@ class CreateDegreeCourseApplicationDialog extends Component <CreateDegreeCourseA
         <Modal id = "DegreeCourseApplicationManagementPageCreateComponent" show={this.state.showModal} onHide={this.handleClose}>
           
           <Modal.Header closeButton>
-            <Modal.Title>Create new Course</Modal.Title>
+            <Modal.Title>Bewerbung anlegen zum Kurs: {this.props.propCourseName}</Modal.Title>
           </Modal.Header>
           
           <Modal.Body>

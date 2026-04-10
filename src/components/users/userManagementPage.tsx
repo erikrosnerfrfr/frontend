@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../main';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import CreateUserDialog from './createNewUserDialog';
 import UpdateUserDialog from './updateUserDialog';
-import LogoutButton from '../cleanLogoutButton';
-import { Card, CardFooter } from 'react-bootstrap';
+import { Card } from 'react-bootstrap';
 
 interface User {
   userID: string;
@@ -25,6 +23,9 @@ const UserManagementPage: React.FC = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const baseUrl: string = import.meta.env.VITE_API_BASE_URL;
+  const userUrl: string = baseUrl+"users";
 
   useEffect(() => {
     fetchUsers();
@@ -44,7 +45,7 @@ const UserManagementPage: React.FC = () => {
   const fetchUsers = async () => {
     setLoading(true);
 
-    const response: Response = await fetch('https://localhost:443/api/users', {
+    const response: Response = await fetch(userUrl, {
         method: 'GET',
         headers: { 
           'Authorization': token || '',
@@ -62,7 +63,7 @@ const UserManagementPage: React.FC = () => {
     
         setLoading(true);
 
-        const response: Response = await fetch('https://localhost:443/api/users/'+userID, {
+        const response: Response = await fetch(userUrl+'/'+userID, {
             method: 'DELETE',
             headers: { 
             'Authorization': token || ''
