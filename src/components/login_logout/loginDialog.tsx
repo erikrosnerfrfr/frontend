@@ -86,8 +86,11 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
     console.log('Response OK?', response.ok);
 
     if(response.ok) {
-       const tokenHeader: string = response.headers.get('Authorization');
+       const tokenHeader: string | null = response.headers.get('Authorization');
        console.log(tokenHeader);
+      if (!tokenHeader) {
+        throw new Error('Login response did not include an Authorization token.');
+      }
 
       const data = await response.json();
       console.log('data in json:', data);
@@ -99,9 +102,16 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
         }}
       )
 
+      if (!allUserAttributeResponse.ok) {
+        throw new Error(`Could not load user details (${allUserAttributeResponse.status}).`);
+      }
+
       const allAttributeData = await allUserAttributeResponse.json();
       console.log(allAttributeData);
 
+      if (typeof allAttributeData.isAdministrator !== 'boolean') {
+        throw new Error('User details did not include an administrator status.');
+      }
       const isAdministrator: boolean = allAttributeData.isAdministrator;
       
 
@@ -123,8 +133,13 @@ class LoginDialog extends Component<DispatchProps, LoginDialogState> {
     }
 
     
-}catch(error: any) {
+}catch(error: unknown) {
       console.error('Login fehlgeschlagen:', error);
+      this.setState({
+        error: error instanceof Error ? error.message : 'Login fehlgeschlagen.',
+        isLoading: false,
+      });
+      loginFailure();
     };
 };
 
